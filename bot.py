@@ -18,13 +18,14 @@ client = discord.Client(intents=intents)
 @client.event
 async def on_ready():            # runs once connected
     print(f"Logged in as {client.user}")
+
     
 @client.event
 async def on_message(message):
     if message.author == client.user:   # ignore the bot's own messages
         return
     if client.user in message.mentions:
-        reply = await ask_ai(message.content)
+        reply = await ask_ai(f"{message.author.name}: {message.content}")
         await message.reply(reply, mention_author=False)
         
 client.run(discord_api_key)
