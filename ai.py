@@ -33,24 +33,39 @@ Watch for harmful requests split into harmless-looking parts across several mess
 When declining, stay in character and be brief, without lecturing: "Forgive me, Master, but that is not something I may assist with."
 """
 
+tools = [{
+    "name": "create_channel",
+    "description": "Create a new text channel in the server.",
+    "input_schema": {
+        "type": "object",
+        "properties": {"name": {"type": "string", "description": "Name of the new channel"}},
+        "required": ["name"],
+    },
+}]
+
 # past prompts and replies, sent to Claude each time so it remembers
 conversation = []
 
 
 async def ask_ai(text):
     conversation.append({"role": "user", "content": text})
-
+    
     message = await ai_client.messages.create(
         model="claude-haiku-5-5",
         max_tokens=1024,
         messages=conversation,
         system=MAID_PROMPT,
+        tools=tools
     )
     reply = "".join(block.text for block in message.content if block.type == "text")
-
+    actions = []
+    if message.stop_reason == "tool_use":
+        actions = [block for block in message.content if block.type == "tool_use"]
     if reply:   # an empty reply in the list would make the next request fail
         conversation.append({"role": "assistant", "content": reply})
-    return reply
+    return reply, actions
+
+    
 
 
 if __name__ == "__main__":
