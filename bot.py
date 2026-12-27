@@ -1,6 +1,6 @@
 import os
 import discord
-
+from ai import ask_ai
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -24,6 +24,7 @@ async def on_message(message):
     if message.author == client.user:   # ignore the bot's own messages
         return
     if client.user in message.mentions:
-        await message.channel.send("You mentioned me!")
+        reply = await ask_ai(message.content)
+        await message.reply(reply, mention_author=False)
         
 client.run(discord_api_key)
