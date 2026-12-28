@@ -25,7 +25,7 @@ async def on_ready():            # runs once connected
 async def on_message(message):
     if message.author == client.user:   # ignore the bot's own messages
         return
-    if client.user in message.mentions:
+    if client.user in message.mentions or (message.guild and message.guild.self_role in message.role_mentions): # start talking by mentioning or @'ing her
         reply, actions = await ask_ai(f"{message.author.name}: {message.content}")
         if actions:
             for action in actions:
