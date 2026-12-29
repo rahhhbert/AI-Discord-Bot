@@ -40,8 +40,19 @@ tools = [{
         "type": "object",
         "properties": {"name": {"type": "string", "description": "Name of the new channel"}},
         "required": ["name"],
+    }}
+         ,
+    {
+    "name": "delete_channel",
+    "description": "Delete an existing text channel in the server.",
+    "input_schema": {
+        "type": "object",
+        "properties": {"name": {"type": "string", "description": "Name of the channel you want deleted"}},
+        "required": ["name"],
     },
-}]
+}
+
+]
 
 # past prompts and replies, sent to Claude each time so it remembers
 conversation = []
@@ -69,4 +80,4 @@ async def ask_ai(text):
 
 
 if __name__ == "__main__":
-    print(asyncio.run(ask_ai("Hello, Claude")))
+    print(asyncio.run(ask_ai("Hello, Maid-sama")))
