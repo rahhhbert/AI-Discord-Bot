@@ -24,26 +24,21 @@ async def delete_channel(client, message, name):
             question += f"\n{count}. {i.name} with the ID: ``{i.id}`` located in {i.category or "No Category"}.\n" 
         question += f"\nWhich one would you like to get deleted?"
         conversation.append({"role": "assistant", "content": question})
+        sent = await message.reply(question)
         
-        await message.reply(question)
-    
+        emojis = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"]
+        for i, emoji in zip(matches, emojis):      # goes through both lists together
+            await sent.add_reaction(emoji)
         
-        def check(answer):  
-            return answer.author == message.author and answer.channel == message.channel
-        
-        
+        def check(reaction, user):
+            return user == message.author and reaction.message.id == sent.id and str(reaction.emoji) in emojis[:len(matches)] 
         try:
-            answer = await client.wait_for("message", check=check, timeout=30)
+            reaction, user = await client.wait_for("reaction_add", check=check, timeout=30)
         except TimeoutError:
-            return f"Nothing has been done."
+            return "Nothing has been done."
+            
+        channel = matches[emojis.index(str(reaction.emoji))]  
         
-        channel = None
-        for count, i in enumerate(matches, start=1):
-            if answer.content == str(count) or answer.content == str(i.id) or answer.content == str(i.category):
-                channel = i
-        if channel is None:
-            return f"I can't seem to find the channel you're looking for..."
-                
     await channel.delete()
     return f"Deleted the channel {name}."
 
