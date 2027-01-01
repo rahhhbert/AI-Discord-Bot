@@ -40,7 +40,7 @@ async def delete_channel(client, message, name):
         channel = matches[emojis.index(str(reaction.emoji))]  
         
     await channel.delete()
-    return f"Deleted the channel {name}."
+    return f"Deleted the channel {name} : {channel.id} in {channel.category or "No Category"}."
 
 ACTIONS = {
     "create_channel": create_channel ,
